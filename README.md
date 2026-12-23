@@ -30,25 +30,32 @@ Cross-validation on the training part (Day 3):
 
 | Model | PR-AUC (CV) |
 |---|---|
-| Always "not fraud" | |
-| LR + class weights | |
-| LR + undersampling | |
-| LR + SMOTE | |
-| Random Forest + class weights | |
-| XGBoost + scale_pos_weight | |
-| XGBoost + SMOTE | |
+| Always "not fraud" | 0.0018 |
+| LR + class weights | 0.736 ± 0.017 |
+| LR + undersampling | 0.572 ± 0.122 |
+| LR + SMOTE | 0.737 ± 0.016 |
+| Random Forest + class weights | 0.833 ± 0.029 |
+| **XGBoost + scale_pos_weight** | **0.858 ± 0.028** |
+| XGBoost + SMOTE | 0.840 ± 0.027 |
 
 Final model on the test part (Days 4–5):
 
 | Metric | Value |
 |---|---|
-| Test PR-AUC (95% CI) | |
-| Threshold (chosen on validation) | |
-| Frauds caught / total | |
-| Cost without model → with model | |
-| Savings (95% CI) | |
+| Test PR-AUC (95% CI) | 0.798 (0.713 – 0.879) |
+| Threshold (chosen on validation) | 0.65 |
+| Frauds in test part | 74 |
+| Cost without model → with model | 7,727.67 → 3,960.20 |
+| Savings (95% CI) | 3,767.47, about 49% (1,289 – 7,711) |
 
 Cost assumptions: a missed fraud costs its Amount, and each alert costs 5 to review.
+
+**What I learned from the results**
+- Tree models beat logistic regression clearly (0.86 vs 0.74 PR-AUC). XGBoost with `scale_pos_weight` did best, and adding SMOTE on top didn't help.
+- Random undersampling was the worst and least stable (std 0.12), because it throws away almost all legitimate transactions.
+- The score is very stable across seeds (0.783 ± 0.001 on validation), but the bootstrap interval on the test part is wide because it has only 74 frauds.
+- Isotonic calibration lowered validation PR-AUC slightly (0.783 → 0.770); I kept it because the API returns a probability, and the threshold is chosen on calibrated scores.
+- Logistic regression with the default 0.5 threshold catches 93% of fraud but raises about 2,500 false alerts on the test part. That is why the threshold is chosen by cost.
 
 ## Run it
 
